@@ -72,6 +72,7 @@ produk_tabel <- tables[[1]] |>
     convert = TRUE)
 ##Melihat hasil
 print(produk_tabel)
+write.csv(produk_tabel,"D:\\00. S2 SSD IPB\\Bahan Ajar\\MATRIKULASI\\STA2512 Desain Penelitian dan Analisis Data\\Praktikum\\produk_tabel.csv")
 
 #Memeriksa hasil ekstraksi
 ##Dimensi data
@@ -204,6 +205,8 @@ produk_card <- map_dfr(
 print(produk_card)
 ##Memeriksa struktur
 glimpse(produk_card)
+
+write.csv(produk_card,"D:\\00. S2 SSD IPB\\Bahan Ajar\\MATRIKULASI\\STA2512 Desain Penelitian dan Analisis Data\\Praktikum\\produk_card.csv")
 
 #Tugas Praktikum 2 Ekstraksi Daftar dan Card#
 #ada jawaban ada di file HTML
