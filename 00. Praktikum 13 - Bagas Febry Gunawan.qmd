@@ -1,0 +1,355 @@
+---
+title: "00. Praktikum 13 - Bagas Febry Gunawan"
+author: "Bagas Febry Gunawan"
+format: html
+embed-resources: true
+theme: cosmo
+editor: visual
+---
+
+## Output yang Dikumpulkan
+
+File HTML ini berisi daftar jawaban-jawaban berdasarkan poin 8. Output yang Dihasilkan pada Praktikum 12 Desain Penelitian dan Analisis Data
+
+1.  File script R (.R) yang berisi seluruh tahapan praktikum.
+
+    ::: callout-note
+    File script R dapat diakses melalui tautan berikut: <https://bagasfebry.github.io/STA2512/1.%20Praktikum%2013.R>
+
+    Juga dapat diakses melalui lampiran yang disubmit di gform dengan nama file `1. Praktikum 13.R`
+    :::
+
+2.  Dataset hasil ekstraksi tabel (produk_tabel).
+
+    ::: callout-note
+    Dataset hasil ekstraksi tabel dapat diakses melalui tautan berikut: <https://bagasfebry.github.io/STA2512/2.%20produk_tabel.csv>
+
+    Juga dapat diakses melalui lampiran yang disubmit di gform dengan nama file `2. produk_tabel.csv`
+    :::
+
+3.  Dataset hasil ekstraksi card (produk_card).
+
+    ::: callout-note
+    Dataset hasil ekstraksi card dapat diakses melalui tautan berikut: <https://bagasfebry.github.io/STA2512/3.%20produk_card.csv>
+
+    Juga dapat diakses melalui lampiran yang disubmit di gform dengan nama file `3. produk_card.csv`
+    :::
+
+4.  Dataset akhir yang telah dibersihkan (produk_bersih.csv).
+
+    ::: callout-note
+    Dataset akhir yang telah dibersihkan dapat diakses melalui tautan berikut: <https://bagasfebry.github.io/STA2512/4.%20produk_bersih.csv>
+
+    Juga dapat diakses melalui lampiran yang disubmit di gform dengan nama file `4. produk_bersih.csv`
+    :::
+
+5.  Jawaban pertanyaan pada setiap tugas praktikum.
+
+    ::: callout-note
+    ### Tugas Praktikum 1. Ekstraksi Tabel
+
+    1.  Berapa jumlah baris dan kolom yang dihasilkan?
+
+        `4 baris 3 kolom`
+
+    2.  Apakah seluruh nama kolom berhasil dibaca?
+
+        Ya,
+
+        ```         
+        "Produk"   "Kategori" "Harga" 
+        ```
+
+    3.  Apakah variabel harga sudah bertipe numerik?
+
+        Ya, karena pada `html_table()` menggunakan argumen `convert=T`
+
+    4.  Berapa rata-rata harga seluruh produk?
+
+        `Rp2.856.250`
+
+    5.  Bagaimana jika terdapat lebih dari satu tabel HTML dalam satu halaman?
+
+        Jika menggunakan `html_element("table")`, maka hanya table yang pertama yang terambil, sedangkan jika menggunakan `html_elements("table")`, seluruh `tag table` akan terambil, dan untuk mengakses tabel mana yang akan diolah menggunakan `html_element("table")``[[indextable]]`
+
+    Hasil ekstraksi objek `produk_tabel` ada pada poin 2 di atas.
+    :::
+
+    ::: callout-note
+    ### Tugas Praktikum 2. Ekstraksi List dan Card
+
+    HTML lokal
+
+    ```{r}
+    library(rvest)
+    html_card <- '
+      <html>
+        <body>
+          <h2>Kategori Produk</h2>
+          <ul class="categories">
+            <li>Elektronik</li>
+            <li>Aksesori</li>
+            <li>Komputer</li>
+          </ul>
+          <h2>Katalog Produk</h2>
+          <div class="products">
+            <div class="product-card">
+              <h3 class="name">Laptop ABC</h3>
+              <p class="category">Elektronik</p>
+              <span class="price">Rp 8.500.000</span>
+              <a href="/produk/laptop-abc">Detail</a>
+            </div>
+            <div class="product-card">
+              <h3 class="name">Mouse XYZ</h3>
+              <p class="category">Aksesori</p>
+              <span class="price">Rp 150.000</span>
+              <a href="/produk/mouse-xyz">Detail</a>
+            </div>
+            <div class="product-card">
+              <h3 class="name">Monitor DEF</h3>
+              <p class="category">Elektronik</p>
+              <span class="price">Rp 2.500.000</span>
+              <a href="/produk/monitor-def">Detail</a>
+            </div>
+            <div class="product-card">
+              <h3 class="name">Mouse XYZ</h3>
+              <p class="category">Aksesori</p>
+              <span class="price">Rp 150.000</span>
+              <a href="/produk/mouse-xyz">Detail</a>
+            </div>
+            <div class="product-card">
+              <h3 class="name">Keyboard GHI</h3>
+              <p class="category">Aksesori</p>
+              <a href="/produk/keyboard-ghi">Detail</a>
+            </div>
+          </div>
+        </body>
+      </html>
+    '
+    #Membaca dokumen
+    page_card <- read_html(html_card)
+    ```
+
+    1.  Ekstrak seluruh kategori dari HTML List
+
+        ```{r}
+        #Ekstraksi HTML List
+        kategori <- page_card |>
+          html_elements("ul.categories > li") |>
+          html_text2()
+        ##Menampilkan hasil
+        kategori
+        ```
+
+    2.  Ekstrak seluruh card produk menjadi data frame.
+
+        ```{r}
+        packages<-c("rvest", "dplyr", "purrr", "tibble", "stringr", "readr")
+        ##Memanggil Packages
+        lapply(packages, library, character.only = TRUE)
+
+        #Ekstraksi Seluruh Card
+        cards <- page_card |>
+          html_elements(".product-card")
+        ##Memeriksa jumlah card
+        length(cards)
+        ##Membuat Fungsi Ekstrak Card
+        extract_card <- function(card) {
+          tibble(
+            nama = card |>
+              html_element(".name") |>
+              html_text2(),
+            kategori = card |>
+              html_element(".category") |>
+              html_text2(),
+            harga = card |>
+              html_element(".price") |>
+              html_text2(),
+            url = card |>
+              html_element("a") |>
+              html_attr("href")
+          )
+        }
+        ##Terapkan fungsi Ekstrak Card pada seluruh card
+        produk_card <- map_dfr(
+          cards,
+          extract_card
+        )
+        ##Melihat hasil
+        print(produk_card)
+        ```
+
+    3.  Hitung jumlah card yang berhasil diambil.
+
+        `5`
+
+    4.  Identifikasi produk yang tidak memiliki harga.
+
+        ```{r}
+        produk_card[is.na(produk_card$harga),]
+        ```
+
+        `Keyboard GHI`
+
+    5.  Identifikasi produk yang muncul lebih dari satu kali.
+
+        ```{r}
+        produk_card[duplicated(produk_card),]
+        ```
+
+        `Mouse XYZ`
+
+    6.  Jelaskan perbedaan penggunaan `html_element()` dan `html_elements()`.
+
+        `html_element()` hanya mengambil element pertama, sedangkan `html_elements()` mengambil seluruh element dalam HTML.
+    :::
+
+    ::: callout-note
+    ### Tugas Praktikum 3. CSS Selector dan XPath
+
+    Gunakan struktur HTML produk untuk membuat selector yang dapat mengambil:
+
+    1.  Seluruh nama produk.
+
+    2.  Seluruh harga produk.
+
+    3.  Seluruh link produk.
+
+    4.  Card pertama saja.
+
+    Card yang memiliki elemen harga.
+
+    ```{r}
+    ##Mengambil seluruh nama produk
+    nama_css <- page_card |>
+      html_elements(".product-card .name") |>
+      html_text2()
+    ##Mengambil seluruh harga
+    harga_css <- page_card |>
+      html_elements(".product-card .price") |>
+      html_text2()
+    ##Mengambil seluruh URL
+    url_css <- page_card |>
+      html_elements(".product-card a[href]") |>
+      html_attr("href")
+    ##Mengambil card pertama
+    card_pertama_css <- page_card |>
+      html_element(".product-card:first-child") |>
+      html_text2()
+    ##card yang memiliki elemen harga
+    harga_css
+    ```
+
+    Bandingkan hasil CSS Selector dan XPath.
+
+    1.  Apakah kedua metode menghasilkan keluaran yang sama?
+
+        Ya, ketika menggunakan fungsi `identical()`menghasilkan output `TRUE`
+
+    2.  Dalam kondisi apa XPath lebih mudah digunakan?
+
+        `Xpath` lebih mudah dan lebih efisien digunakan ketika HTML tree cukup kompleks, sedangkan ketika HTML tree sederhana, menggunakan CSS Selector sudah cukup efisien.
+
+    3.  Mengapa selector yang terlalu umum dapat menghasilkan data yang tidak sesuai?
+
+        Karena dalam suatu HTML, biasanya terdapat beberapa tag dengan class yang sama, sehingga jika selector terlalu umum, sangat mungkin terjadi object yang terambil, tidak sesuai dengan yang kita inginkan
+    :::
+
+    ::: callout-note
+    ### Tugas Praktikum 4. Pengelolaan Dataset
+
+    1.  Identifikasi jumlah missing value sebelum cleaning.
+
+        ```{r}
+        colSums(is.na(produk_card))
+        ```
+
+        1 row
+
+    2.  Konversikan harga dari karakter menjadi numerik.
+
+        ```{r}
+        produk_bersih <- produk_card |>
+          mutate(
+            #Mengubah harga menjadi numerik
+            harga = as.numeric(
+              str_remove_all(harga, "[^0-9]"))
+          )
+        ```
+
+    3.  Hapus duplikasi berdasarkan URL produk.
+
+        ```{r}
+        produk_bersih <- produk_bersih |>
+          ##Menghapus duplikasi berdasarkan URL
+          distinct(url, .keep_all = TRUE)
+        produk_bersih
+        ```
+
+    4.  Hapus observasi yang tidak memiliki informasi harga.
+
+        ```{r}
+        produk_bersih <- produk_bersih |>
+          filter(
+            !is.na(harga)
+          )
+        produk_bersih
+        ```
+
+    5.  Pastikan harga tidak memiliki nilai negatif.
+
+        ```{r}
+        produk_bersih <- produk_bersih |>
+          filter(
+            harga >= 0
+          )
+        produk_bersih
+        ```
+
+    6.  Simpan hasil akhir sebagai `produk_bersih.csv.`
+
+        ```{r}
+        write_csv(
+          produk_bersih,
+          "D:\\00. S2 SSD IPB\\Bahan Ajar\\MATRIKULASI\\STA2512 Desain Penelitian dan Analisis Data\\Praktikum\\produk_bersih.csv"
+        )
+        ```
+
+        output file bisa diakses pada jawaban nomor 4
+    :::
+
+6.  Kesimpulan singkat mengenai kendala dan hasil praktikum.
+
+    ::: callout-note
+    Pada praktikum ini hanya dijelaskan ketika HTML statitis dan data-data yang ingin kita ambil terstruktur dan cukup sederhana, sedangkan web-web saat ini menyediakan data/informasi dengan menggunakan javascript sehingga HTML menjadi sangat dinamis.
+
+    Namun, untuk praktikum ini, yang menjadi tantangan adalah dalam cleaning data, setelah scraping, dimana kita harus banyak explore mengenai tata cara cleaning data sebelum diubah menjadi dataset.
+    :::
+
+7.  Jawaban Poin 7 Evaluasi dan Diskusi
+
+    ::: callout-note
+    1.  Jika sebuah halaman web memiliki 100 card produk, tetapi hasil ekstraksi hanya menghasilkan 95 baris, apa kemungkinan penyebabnya?
+
+        Penyebab paling mungkin adalah koneksi terputus saat menerima response HTML sehingga HTML yang diterima tidak lengkap. Solusi ketika terjadi hal seperti itu, maka scraping diulangi, jika masih tetap seperti itu, maka harus dilakukan cek secara manual produk mana yang tidak terambil, kemudian inspect element, dan pastikan selector yang kita gunakan sudah sesuai.
+
+    2.  Jika terdapat 100 observasi sebelum cleaning dan hanya tersisa 72 observasi setelah cleaning, apakah hal tersebut selalu menunjukkan kegagalan proses scraping? Jelaskan.
+
+        Sisa observasi menjadi 72 setelah cleaning tidak menunjukkan kegagalan proses scraping, tetapi menunjukkan data yang tersedia di dalam website/HTML tidak lengkap atau duplikat. Selama jumlah baris data yang ditarik ketika scraping sudah sesesuai dengan jumlah baris data pada suatu web, maka scarping sudah berhasil.
+
+    3.  Apa perbedaan mendasar antara ekstraksi tabel dan ekstraksi card?
+
+        perbedaan mendasar dari ekstraksi tabel dan ekstraksi card adalah dari tag di dalam HTML nya. Pada tag table, data-data yang akan discraping terkumpul dalam 1 tag table, dan kita bisa langsung menggunakan selector table saja untuk mendapatkan data di dalam table tersebut. sedangkan ketika ekstraksi card, kumpulan data-data berkumpul dalam 1 card, yang mana dari masing-masing data tersebut kita scraping satu per satu
+
+    4.  Mengapa hasil ekstraksi perlu divalidasi sebelum digunakan dalam analisis statistik?
+
+        validasi wajib dilakukan karena data hasil scraping sangat mungkin terjadi data tidak lengkap, data duplikat, atau bahkan hasil scraping kita gagal
+
+    5.  Apa kelebihan dan kekurangan penggunaan CSS Selector dibandingkan XPath?
+
+        CSS selector lebih ringkas dan lebih mudah, namun hanya cocok ketika HTML tree sederhana. Sedangkan XPath agak lebih panjang dalam coding, tetapi sangat efisien ketika HTML tree kompleks
+
+    6.  Jika struktur HTML suatu website berubah, bagian kode scraping mana yang kemungkinan perlu diperbaiki?
+
+        bagian kode scraping yang perlu diperbaiki untuk setiap web, adalah bagian selectornya, pastikan selector yang kita gunakan ketika scraping sesuai dengan yang ada pada object HTML.
+    :::
