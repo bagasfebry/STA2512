@@ -2269,17 +2269,18 @@ vertical-align: -.125em;
 <span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>  b1  <span class="ot">&lt;-</span> parameter[<span class="dv">2</span>]</span>
 <span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>  b2  <span class="ot">&lt;-</span> parameter[<span class="dv">3</span>]</span>
 <span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>  r <span class="ot">&lt;-</span> b0<span class="sc">+</span>b1<span class="sc">*</span>x1<span class="sc">+</span>b2<span class="sc">*</span>x2</span>
-<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>  <span class="co">#agar ketika exp(r) dengan r besar tidak menjadi infinite</span></span>
-<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a>  log1plusr <span class="ot">&lt;-</span> <span class="fu">ifelse</span>(r<span class="sc">&gt;</span><span class="dv">0</span>,r<span class="sc">+</span><span class="fu">log1p</span>(<span class="fu">exp</span>(<span class="sc">-</span>r)),<span class="fu">log1p</span>(<span class="fu">exp</span>(r)))</span>
-<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">sum</span>(y<span class="sc">*</span>r<span class="sc">-</span>log1plusr)</span>
-<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>  log1plusr <span class="ot">&lt;-</span> <span class="fu">log1p</span>(<span class="fu">exp</span>(r))</span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a>  <span class="co">#agar ketika exp(r) dengan r besar tidak menjadi infinite</span></span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a>  <span class="co">#log1plusr &lt;- ifelse(r&gt;0,r+log1p(exp(-r)),log1p(exp(r)))</span></span>
+<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">sum</span>(y<span class="sc">*</span>r<span class="sc">-</span>log1plusr)</span>
+<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <p>Lakukan pendugaan dengan fungsi <code>optim()</code></p>
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>ref_fit <span class="ot">&lt;-</span> <span class="fu">optim</span>(</span>
 <span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">par =</span> <span class="fu">c</span>(<span class="dv">0</span>, <span class="dv">0</span>, <span class="dv">0</span>),</span>
 <span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">fn =</span> log_likelihood,</span>
-<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">method =</span> <span class="st">&quot;BFGS&quot;</span>,</span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>  <span class="co">#argumen method menggunakan method default --&gt; Nelder Mead</span></span>
 <span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a>  <span class="co">#menggunakan (fnscale=-1) untuk mengatur fungsi optim agar mencari nilai max</span></span>
 <span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a>  <span class="at">control =</span> <span class="fu">list</span>(<span class="at">fnscale =</span> <span class="sc">-</span><span class="dv">1</span>, <span class="at">maxit =</span> <span class="dv">20000</span>, <span class="at">reltol =</span> <span class="fl">1e-14</span>)</span>
 <span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a>)</span>
@@ -2288,14 +2289,14 @@ vertical-align: -.125em;
 <span id="cb4-10"><a href="#cb4-10" aria-hidden="true" tabindex="-1"></a>ref_fit</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>$par
-[1] -2.161062946  0.005864889  0.039915314
+[1] -2.158404457  0.005850217  0.039882359
 
 $value
-[1] -68.32759
+[1] -68.32758
 
 $counts
 function gradient 
-     152       12 
+     216       NA 
 
 $convergence
 [1] 0
@@ -2364,19 +2365,19 @@ Number of Fisher Scoring iterations: 4</code></pre>
 <span id="cb8-26"><a href="#cb8-26" aria-hidden="true" tabindex="-1"></a><span class="fu">print</span>(hasil, <span class="at">digits =</span> <span class="dv">6</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>       method time_ms ll_param_err  abs_ll_err       b0         b1        b2
-1 Nelder-Mead       0  0.000257315 7.43126e-06 -2.15815 0.00585097 0.0398797
-2        BFGS       0  0.002658749 1.36910e-08 -2.16106 0.00586417 0.0399145
-3          CG    2830  0.022098637 4.44536e-04 -2.13631 0.00565188 0.0396964
-4    L-BFGS-B       0  0.002223731 8.63115e-07 -2.16063 0.00586053 0.0399151
+1 Nelder-Mead       0  0.000257315 3.76121e-07 -2.15815 0.00585097 0.0398797
+2        BFGS       0  0.002658749 7.82107e-06 -2.16106 0.00586417 0.0399145
+3          CG     420  0.054709929 2.76671e-03 -2.10370 0.00538165 0.0393995
+4    L-BFGS-B       0  0.002223731 6.94427e-06 -2.16063 0.00586053 0.0399151
     max_ll
 1 -68.3276
 2 -68.3276
-3 -68.3280
+3 -68.3303
 4 -68.3276</code></pre>
 </div>
 </div>
 <p>Dari sisi efisiensi (kecepatan waktu), waktu yang dibutuhkan dari ketiga method sama yaitu di sekitar 20 ms, tetapi pada method CG membutuhkan 3000an ms.</p>
-<p>Sedangkan jika dilihat dari akurasinya, method Nelder-Mead, BFGS, dan L-BFGS-B memiliki akurasi yang tinggi, sedangkan method CG memiliki akurasi yang lebih rendah.</p>
+<p>Dan jika dilihat dari akurasinya, method Nelder-Mead, BFGS, dan L-BFGS-B memiliki akurasi yang tinggi, sedangkan method CG memiliki akurasi yang lebih rendah.</p>
 </section>
 
 </main>
